@@ -102,7 +102,7 @@ def generate_page(base_path: str, from_path: str, template_path: str, dest_path:
     title = extract_title(markdown)
     html_contents = template.replace("{{ Title }}", title).replace("{{ Content }}", html_str)
 
-    html_contents = html_contents.replace("href=\"/\"", f"href=\"{base_path}\"").replace("src=\"/\"", f"src=\"{base_path}\"")
+    html_contents = html_contents.replace("href=\"/", f"href=\"{base_path}").replace("src=\"/", f"src=\"{base_path}")
     with open(dest_path, "w") as d:
         d.write(html_contents)
 
