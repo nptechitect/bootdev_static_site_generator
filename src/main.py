@@ -1,5 +1,6 @@
 import os
 import re
+import sys
 from shutil import copytree, rmtree
 from pathlib import Path
 from blocknode import markdown_to_html_node
@@ -82,7 +83,7 @@ def extract_title(markdown: str) -> str:
 
     return matches[0].replace("# ", "")
 
-def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+def generate_page(base_path: str, from_path: str, template_path: str, dest_path: str) -> None:
     if len(from_path) == 0 or len(template_path) == 0 or len(dest_path) == 0:
         raise ValueError("All paths must contain characters")
     
@@ -101,10 +102,11 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     title = extract_title(markdown)
     html_contents = template.replace("{{ Title }}", title).replace("{{ Content }}", html_str)
 
+    html_contents = html_contents.replace("href=\"/\"", f"href=\"{base_path}\"").replace("src=\"/\"", f"src=\"{base_path}\"")
     with open(dest_path, "w") as d:
         d.write(html_contents)
 
-def generate_pages(directory: Path, template: Path, dst: Path) -> None:
+def generate_pages(base_path: str, directory: Path, template: Path, dst: Path) -> None:
     if not directory.exists():
         raise FileNotFoundError("Directory is not accessible or does not exist")
 
@@ -120,30 +122,33 @@ def generate_pages(directory: Path, template: Path, dst: Path) -> None:
     for item in os.scandir(directory):
         item_path = Path(item)
         if item_path.is_dir():
-            generate_pages(item_path, template, dst.joinpath(item.name))
+            generate_pages(base_path, item_path, template, dst.joinpath(item.name))
         else:
-            generate_page(str(item_path), str(template), str(dst.joinpath(item.name.replace(".md", ".html"))))
+            generate_page(base_path, str(item_path), str(template), str(dst.joinpath(item.name.replace(".md", ".html"))))
         
 
 def main():
+
+    # Handle args
+    basepath = sys.argv[1]
+
     # Verify we can execute correctly:
     # Are we in the correct directory
     cwd = Path.cwd()
     print(f"cwd: {cwd}")
 
-    for item in ["src", "public", "static", "base.txt"]:
-        print(f"Verifying root through: {item}")
+    for item in ["src", "docs", "static", "base.txt"]:
         if not cwd.joinpath(item).exists():
             raise RuntimeError("Application must be started from the root")
 
-    public = cwd.joinpath("public")
+    public = cwd.joinpath("docs")
     static = cwd.joinpath("static")
     content = cwd.joinpath("content")
 
     # Start program execution
     print("Initializing...")
     copy_dir(static.name, public.name)
-    generate_pages(content, cwd.joinpath("template.html"), public)
+    generate_pages(basepath, content, cwd.joinpath("template.html"), public)
     # generate_page(str(content.joinpath("index.md")), str(cwd.joinpath("template.html")), str(public.joinpath("index.html")))
 
 if __name__ == "__main__":
