@@ -68,6 +68,11 @@ def markdown_to_html_node(markdown: str) -> HTMLNode | None:
         # Determine block type and tag
         block_type = block_to_blocktype(block)
         tag = blocktype_to_tag(block_type)
+        if block_type == BlockType.Heading:
+            # need to add the scale for the heading
+            tag = f"{tag}{block.count("#")}"
+            block = re.sub(r"#{1,6} ", "", block)
+
         child_nodes = []
 
         # Check for children unless it is a code block
@@ -75,15 +80,18 @@ def markdown_to_html_node(markdown: str) -> HTMLNode | None:
             text_nodes = text_to_textnodes(block)
             for node in text_nodes:
                 child_nodes.append(text_node_to_html_node(node))
-        else: # code tags need to be nested inside of a pre tag
-            pass
 
-        if len(child_nodes) > 0:
-            for child in child_nodes:
-                pass
+            # if len(child_nodes) > 0:
+            #     for child in child_nodes:
+            #         pass
 
-        node = ParentNode(tag, child_nodes)
-        children.append(node)
+            node = ParentNode(tag, child_nodes)
+            children.append(node)
+        else:
+            node = ParentNode("pre", [
+                LeafNode(tag, block.replace('`', '').strip())
+            ])
+            children.append(node)
 
     root.children = children
     return root

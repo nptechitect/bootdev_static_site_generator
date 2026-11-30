@@ -23,10 +23,10 @@
             "name": "Test this file only",
             "type": "debugpy",
             "request": "launch",
-            "program": "${file}",
+            "program": "${workspaceFolder}/src/run_tests.py",
             "console": "integratedTerminal",
             "args": [
-                "-p", "test_main.py"
+                "-p", "${fileBasename}"
             ]
         }
     ]

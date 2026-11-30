@@ -82,21 +82,49 @@ tag here
 
 this is another paragraph with _italic_ text and `code` here
 """, 
-            ParentNode("div", [
-                ParentNode("p", [
-                    LeafNode(None, "This is a "),
-                    LeafNode("b", "bolded"),
-                    LeafNode(None, " paragraph\ntext in a p\ntag here")
-                ]),
-                ParentNode("p", [
-                    LeafNode(None, "this is another paragraph with "),
-                    LeafNode("i", "italic"),
-                    LeafNode(None, " text and "),
-                    LeafNode("code", "code"),
-                    LeafNode(None, " here")
+                ParentNode("div", [
+                    ParentNode("p", [
+                        LeafNode(None, "This is a "),
+                        LeafNode("b", "bolded"),
+                        LeafNode(None, " paragraph\ntext in a p\ntag here")
+                    ]),
+                    ParentNode("p", [
+                        LeafNode(None, "this is another paragraph with "),
+                        LeafNode("i", "italic"),
+                        LeafNode(None, " text and "),
+                        LeafNode("code", "code"),
+                        LeafNode(None, " here")
+                    ])
                 ])
-            ])),
+            ),
+            ("""
+# This is an H1
 
+## This is an H2
+
+#### This is an H4
+
+```
+Here we're going to supply a code block
+**bold**, _italic_ and other inline
+styles should be ignored
+```
+""",
+                ParentNode("div", [
+                    ParentNode("h1", [
+                        LeafNode(None, "This is an H1")
+                        ]),
+                    ParentNode("h2", [
+                        LeafNode(None, "This is an H2")
+                        ]),
+                    ParentNode("h4", [
+                        LeafNode(None, "This is an H4")
+                        ]),
+                    ParentNode("pre",[
+                        LeafNode("code", "Here we're going to supply a code block\n**bold**, _italic_ and other inline\nstyles should be ignored")
+                    ])
+                ])
+            )
         ]
 
         print(f"\n=====Markdown to HTML Node=====")
