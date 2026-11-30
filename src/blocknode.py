@@ -76,22 +76,53 @@ def markdown_to_html_node(markdown: str) -> HTMLNode | None:
         child_nodes = []
 
         # Check for children unless it is a code block
-        if block_type != BlockType.Code:
-            text_nodes = text_to_textnodes(block)
-            for node in text_nodes:
-                child_nodes.append(text_node_to_html_node(node))
+        match(block_type):
+            case BlockType.Code:
+                node = ParentNode("pre", [
+                    LeafNode(tag, block.replace('`', '').strip())
+                ])
+                children.append(node)
+            case BlockType.Unordered_List:
+                lines = block.split("\n")
+                node = ParentNode(tag, [])
+                for line in lines:
+                    item = re.sub(r"^- ", "", line)
+                    item_node = ParentNode("li", [])
+                    inline_nodes = text_to_textnodes(item.strip())
+                    for inline_node in inline_nodes:
+                        item_node.children.append(text_node_to_html_node(inline_node))
+                    node.children.append(item_node)
+                children.append(node)
+            case BlockType.Ordered_List:
+                lines = block.split("\n")
+                node = ParentNode(tag, [])
+                for line in lines:
+                    item = re.sub(r"^[0-9]+\. ", "", line)
+                    item_node = ParentNode("li", [])
+                    inline_nodes = text_to_textnodes(item.strip())
+                    for inline_node in inline_nodes:
+                        item_node.children.append(text_node_to_html_node(inline_node))
+                    node.children.append(item_node)
+                children.append(node)
+            case BlockType.Quote:
+                lines = block.split("\n")
+                node = ParentNode(tag, [])
+                for line in lines:
+                    item = re.sub(r"^> ?", "", line)
+                    node.children.append(LeafNode(None, item.strip()))
+                children.append(node)
+            case _:
+                text_nodes = text_to_textnodes(block)
+                for node in text_nodes:
+                    child_nodes.append(text_node_to_html_node(node))
 
-            # if len(child_nodes) > 0:
-            #     for child in child_nodes:
-            #         pass
+                # if len(child_nodes) > 0:
+                #     for child in child_nodes:
+                #         pass
 
-            node = ParentNode(tag, child_nodes)
-            children.append(node)
-        else:
-            node = ParentNode("pre", [
-                LeafNode(tag, block.replace('`', '').strip())
-            ])
-            children.append(node)
+                node = ParentNode(tag, child_nodes)
+                children.append(node)
+            
 
     root.children = children
     return root

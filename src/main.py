@@ -1,6 +1,8 @@
 import os
+import re
 from shutil import copytree, rmtree
 from pathlib import Path
+from blocknode import markdown_to_html_node
 from textnode import TextNode, TextType
 
 def empty_dir(target: str | Path, recurse: bool = True) -> bool:
@@ -68,6 +70,41 @@ def copy_dir(source: str, destination: str) -> bool:
         return False
     return True
 
+def extract_title(markdown: str) -> str:
+    if len(markdown) == 0:
+        raise ValueError("Invalid markdown supplied")
+
+    matches = re.findall(r"^# .*", markdown)
+    if len(matches) == 0:
+        raise ValueError("No title can be found")
+    elif len(matches) > 1:
+        raise ValueError("Markdown should only have 1 heading with a single #")
+
+    return matches[0].replace("# ", "")
+
+def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
+    if len(from_path) == 0 or len(template_path) == 0 or len(dest_path) == 0:
+        raise ValueError("All paths must contain characters")
+    
+    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+
+    markdown = ""
+    with open(from_path, "r") as m:
+        markdown = m.read()
+
+    template = ""
+    with open(template_path, "r") as t:
+        template = t.read()
+
+    html_str = markdown_to_html_node(markdown).to_html()
+
+    title = extract_title(markdown)
+    html_contents = template.replace("{{ Title }}", title).replace("{{ Content }}", html_str)
+
+    with open(dest_path, "w") as d:
+        d.write(html_contents)
+
+
 def main():
     # Verify we can execute correctly:
     # Are we in the correct directory
@@ -81,13 +118,12 @@ def main():
 
     public = cwd.joinpath("public")
     static = cwd.joinpath("static")
+    content = cwd.joinpath("content")
 
     # Start program execution
     print("Initializing...")
     copy_dir(static.name, public.name)
-    print("Creating Text Node...")
-    node = TextNode("This is some anchor text", TextType.Link, "https://www.boot.dev")
-    print(node)
+    generate_page(str(content.joinpath("index.md")), str(cwd.joinpath("template.html")), str(public.joinpath("index.html")))
 
 if __name__ == "__main__":
     main()

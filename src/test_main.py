@@ -92,5 +92,20 @@ class TestMain(TempDirTestCase):
 
             self.assertEqual(result, case[2])
 
+    def test_extract_title(self):
+        cases = [
+            (f"# This is the title", "This is the title"),
+            (f"# This is the title\n\n## This one is not", "This is the title")
+        ]
+
+        print(f"\n=====Test extract_title====={RESET}")
+        for case in cases:
+            print(f"{CYAN}__Case__{RESET}")
+            print(f"  {GREEN}Markdown:{RESET} {case[0]}")
+            print(f"  {GREEN}Expected:{RESET} {case[1]}")
+            result = extract_title(case[0])
+            print(f"  {GREEN}Actual:{RESET} {result}")
+            self.assertEqual(result, case[1])
+
 if __name__ == "__main__":
     unittest.main()

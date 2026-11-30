@@ -124,6 +124,52 @@ styles should be ignored
                         LeafNode("code", "Here we're going to supply a code block\n**bold**, _italic_ and other inline\nstyles should be ignored")
                     ])
                 ])
+            ),
+            ("- This is ul 1\n- This is ul 2\n- This is ul 3",
+                ParentNode("div", [
+                    ParentNode("ul", [
+                        ParentNode("li", [
+                            LeafNode(None, "This is ul 1"),
+                        ]),
+                        ParentNode("li", [
+                            LeafNode(None, "This is ul 2"),
+                        ]),
+                        ParentNode("li", [
+                            LeafNode(None, "This is ul 3"),
+                        ]),
+                    ])
+                ])
+            ),
+            ("1. This is ol 1\n2. This is ol 2\n3. This is ol 3",
+                ParentNode("div", [
+                    ParentNode("ol", [
+                        ParentNode("li", [
+                            LeafNode(None, "This is ol 1"),
+                        ]),
+                        ParentNode("li", [
+                            LeafNode(None, "This is ol 2"),
+                        ]),
+                        ParentNode("li", [
+                            LeafNode(None, "This is ol 3"),
+                        ]),
+                    ])
+                ])
+            ),
+            (">This is a quote",
+                ParentNode("div", [
+                    ParentNode("blockquote", [
+                        LeafNode(None, "This is a quote")
+                    ])
+                ])
+            ),
+            (">This is a quote\n>\n>-- Signature",
+                ParentNode("div", [
+                    ParentNode("blockquote", [
+                        LeafNode(None, "This is a quote"),
+                        LeafNode(None, ''),
+                        LeafNode(None, "-- Signature")
+                    ])
+                ])
             )
         ]
 

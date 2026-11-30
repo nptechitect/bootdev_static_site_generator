@@ -70,5 +70,5 @@ class ParentNode(HTMLNode):
             raise ValueError("All parent nodes must have a tag")
         if self.children is None or len(self.children) == 0:
             raise ValueError("All parent nodes must have a child list")
-        return f"<{self.tag}>{"".join(list(map(lambda child: child.to_html(), self.children)))}</{self.tag}>"
+        return f"<{self.tag}>{"\n".join(list(map(lambda child: child.to_html(), self.children)))}</{self.tag}>"
 
