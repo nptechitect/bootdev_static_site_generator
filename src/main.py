@@ -104,6 +104,26 @@ def generate_page(from_path: str, template_path: str, dest_path: str) -> None:
     with open(dest_path, "w") as d:
         d.write(html_contents)
 
+def generate_pages(directory: Path, template: Path, dst: Path) -> None:
+    if not directory.exists():
+        raise FileNotFoundError("Directory is not accessible or does not exist")
+
+    if not template.exists():
+        raise FileNotFoundError("Template is not accessible or does not exist")
+
+    if dst.exists() and not dst.is_dir():
+        raise ValueError("Destination must be a directory path")
+
+    if not dst.exists():
+        os.makedirs(str(dst))
+
+    for item in os.scandir(directory):
+        item_path = Path(item)
+        if item_path.is_dir():
+            generate_pages(item_path, template, dst.joinpath(item.name))
+        else:
+            generate_page(str(item_path), str(template), str(dst.joinpath(item.name.replace(".md", ".html"))))
+        
 
 def main():
     # Verify we can execute correctly:
@@ -123,7 +143,8 @@ def main():
     # Start program execution
     print("Initializing...")
     copy_dir(static.name, public.name)
-    generate_page(str(content.joinpath("index.md")), str(cwd.joinpath("template.html")), str(public.joinpath("index.html")))
+    generate_pages(content, cwd.joinpath("template.html"), public)
+    # generate_page(str(content.joinpath("index.md")), str(cwd.joinpath("template.html")), str(public.joinpath("index.html")))
 
 if __name__ == "__main__":
     main()
